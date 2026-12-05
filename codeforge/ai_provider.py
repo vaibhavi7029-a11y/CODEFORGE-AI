@@ -39,15 +39,15 @@ def _parse_json_object(content: object) -> dict:
                 if escaped:
                     output.append(char)
                     escaped = False
-                elif char == "\\\\":
+                elif char == "\\":
                     output.append(char)
                     escaped = True
                 elif char == '"':
                     output.append(char)
                     in_string = False
                 elif code < 0x20:
-                    output.append({10: "\\\\n", 13: "\\\\r", 9: "\\\\t"}.get(
-                        code, f"\\\\u{code:04x}"
+                    output.append({10: "\\n", 13: "\\r", 9: "\\t"}.get(
+                        code, f"\\u{code:04x}"
                     ))
                 else:
                     output.append(char)

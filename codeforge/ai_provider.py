@@ -13,7 +13,7 @@ def _parse_json_object(content: object) -> dict:
     """Parse provider JSON, tolerating Markdown fences and leading commentary."""
     if isinstance(content, list):
         # Some OpenAI-compatible providers return text content as typed blocks.
-        content = "\\n".join(
+        content = "\n".join(
             block.get("text", "") for block in content
             if isinstance(block, dict) and isinstance(block.get("text"), str)
         )
@@ -26,7 +26,7 @@ def _parse_json_object(content: object) -> dict:
             lines = lines[1:]
         if lines and lines[-1].strip() == "```":
             lines = lines[:-1]
-        cleaned = "\\n".join(lines).strip()
+        cleaned = "\n".join(lines).strip()
     try:
         parsed = json.loads(cleaned)
     except json.JSONDecodeError:

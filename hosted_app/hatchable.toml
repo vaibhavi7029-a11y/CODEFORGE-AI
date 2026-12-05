@@ -1,2 +1,6 @@
 [ai]
 providers = ["google"]
+
+[[secret]]
+name = "GITHUB_TOKEN"
+expose = true

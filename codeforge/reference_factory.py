@@ -10,7 +10,7 @@ SYSTEM_PROMPT = """You are a senior software engineer creating a coding-task ref
 Return one JSON object with exactly these string/list fields:
 solution_code, test_code, explanation, assumptions.
 solution_code must be a complete Python module implementing the challenge.
-test_code must be pytest tests for the public behavior and edge cases.
+test_code must be pytest tests for the public behavior and edge cases. Import the implementation under test from reference_solution (for example, `from reference_solution import function_name`) so the generated test file can run beside reference_solution.py.
 Use only the Python standard library in solution_code unless the challenge explicitly
 requires otherwise. Tests may use pytest. Do not claim tests were run.
 Do not add markdown fences. If the challenge is ambiguous, state assumptions.

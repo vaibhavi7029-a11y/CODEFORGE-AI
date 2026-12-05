@@ -150,6 +150,7 @@ def evaluate_reference_artifacts(
                 "available": execution is not None and execution["tests"] > 0,
             },
         },
+        "static_errors": static_errors,
         "static_validation": {
             "solution_syntax": "passed" if checks["solution_syntax"] else "failed",
             "test_syntax": "passed" if checks["test_syntax"] else "failed",

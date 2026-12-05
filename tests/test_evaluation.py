@@ -113,3 +113,15 @@ def test_writes_report_file(tmp_path):
     data = json.loads(target.read_text(encoding="utf-8"))
     assert target.name == "evaluation_report.json"
     assert data["score"] == 50
+
+
+def test_accepts_utf8_bom_in_reference_test_file(tmp_path):
+    reference = make_reference(tmp_path)
+    test_file = reference / "test_reference_solution.py"
+    test_file.write_text(
+        "\\ufefffrom reference_solution import add\\n\\ndef test_add():\\n    assert add(1, 2) == 3\\n",
+        encoding="utf-8",
+    )
+    report = evaluate_reference_artifacts(reference)
+    assert report["static_validation"]["test_syntax"] == "passed"
+    assert report["static_validation"]["test_discovery"] == "passed"

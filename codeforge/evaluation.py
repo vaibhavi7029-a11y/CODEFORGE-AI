@@ -150,7 +150,12 @@ def evaluate_reference_artifacts(
                 "available": execution is not None and execution["tests"] > 0,
             },
         },
-        "static_validation": validation,
+        "static_validation": {
+            "solution_syntax": "passed" if checks["solution_syntax"] else "failed",
+            "test_syntax": "passed" if checks["test_syntax"] else "failed",
+            "test_discovery": "passed" if checks["test_discovery"] else "failed",
+            "source": "rechecked_current_artifact_files",
+        },
         "execution_results": execution,
         "limitations": [
             "This score measures available validation evidence, not solution correctness.",

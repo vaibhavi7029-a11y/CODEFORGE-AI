@@ -108,7 +108,6 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [x] Configurable AI provider client
 - [x] AI-assisted reference solution and test draft generation
 - [x] Deterministic edge-case scenario discovery (review-only)
-- [ ] Isolated execution and trusted test-oracle verification
 - [ ] Duplicate detection and challenge quality scoring
 - [x] Evidence-readiness evaluation reports with optional JUnit import (no code execution)
 - [ ] Isolated execution and trusted test-oracle verification

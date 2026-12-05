@@ -52,6 +52,14 @@ The score is an **evidence-readiness score**, not a correctness score. Static ch
 
 To create JUnit XML, only after reviewing the generated solution and tests and deciding they are safe to run, you can run pytest yourself with `--junitxml=junit.xml` from that challenge's reference directory. Do not run untrusted generated code on systems or data containing secrets.
 
+## Evidence-readiness benchmark
+
+Compare saved evaluation reports across challenge reference folders:
+
+    python -m codeforge.cli benchmark-references output/references/CF-4e1bf172 output/references/CF-5d623cc0 output/references/CF-92bf21e7 --out output/benchmark_report.json
+
+The benchmark ranks challenges by evidence-readiness score and reports the average. It reads existing evaluation reports only; it does not execute code. Scores are not correctness certifications and should not be interpreted as a direct comparison of model skill across challenges with different difficulty or test coverage.
+
 ## AI-assisted reference generation
 
 The reference generator uses an OpenAI-compatible Chat Completions API. Configure credentials in your local environment; never commit API keys.
@@ -108,6 +116,7 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [x] Configurable AI provider client
 - [x] AI-assisted reference solution and test draft generation
 - [x] Deterministic edge-case scenario discovery (review-only)
+- [x] Evidence-readiness benchmark across challenge reports (not correctness ranking)
 - [ ] Duplicate detection and challenge quality scoring
 - [x] Evidence-readiness evaluation reports with optional JUnit import (no code execution)
 - [ ] Isolated execution and trusted test-oracle verification

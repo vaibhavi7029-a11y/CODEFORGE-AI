@@ -95,3 +95,14 @@ def test_parse_json_object_with_leading_commentary():
 def test_parse_json_object_with_typed_text_blocks():
     parsed = _parse_json_object([{"type": "text", "text": '{"ok": true}'}])
     assert parsed["ok"] is True
+
+
+
+def test_parse_json_object_with_literal_newline_inside_string():
+    parsed = _parse_json_object('{"explanation": "first line\nsecond line", "assumptions": []}')
+    assert parsed["explanation"] == "first line\nsecond line"
+
+
+def test_parse_json_object_with_literal_tab_inside_string():
+    parsed = _parse_json_object('{"explanation": "first\tsecond", "assumptions": []}')
+    assert parsed["explanation"] == "first\tsecond"

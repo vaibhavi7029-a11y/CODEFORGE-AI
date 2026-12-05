@@ -121,3 +121,20 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [x] Evidence-readiness evaluation reports with optional JUnit import (no code execution)
 - [ ] Isolated execution and trusted test-oracle verification
 - [ ] Dashboard for challenge and evaluation results
+
+
+## Hosted web app — Track 1
+
+A hosted repository-driven Coding Task Factory is available at:
+
+- App: https://codeforge-ai-coding.hatchable.site
+- Project console (visibility and AI provider setup): https://hatchable.com/console/projects/codeforge-ai-coding
+
+The hosted app accepts public GitHub repository URLs, reads a pinned commit snapshot, inspects Python source files, and returns a feature-task package with requirements, acceptance criteria, an implementation draft, feature-test draft, regression-test draft, and provenance metadata. It does not modify the target repository or execute generated code.
+
+Hosted source files are mirrored in [hosted_app/](hosted_app/):
+- `hosted_app/public/index.html` — web interface
+- `hosted_app/api/analyze.js` — repository analysis endpoint
+- `hosted_app/hatchable.toml` — Google AI provider declaration
+
+**Important setup:** the hosted project is private by default. To let judges access it, change project visibility to Public in the Hatchable console Settings. To enable AI task generation, add a fresh Google Gemini API key in the project's Setup page; never commit or paste the key into GitHub. Until the key is configured, the app returns a deterministic review scaffold. AI-generated code and tests remain untrusted drafts requiring human review; no execution or correctness certification is claimed.

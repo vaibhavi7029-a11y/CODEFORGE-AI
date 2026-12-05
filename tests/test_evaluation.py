@@ -119,7 +119,7 @@ def test_accepts_utf8_bom_in_reference_test_file(tmp_path):
     reference = make_reference(tmp_path)
     test_file = reference / "test_reference_solution.py"
     test_file.write_text(
-        "\\ufefffrom reference_solution import add\\n\\ndef test_add():\\n    assert add(1, 2) == 3\\n",
+        "\ufefffrom reference_solution import add\n\ndef test_add():\n    assert add(1, 2) == 3\n",
         encoding="utf-8",
     )
     report = evaluate_reference_artifacts(reference)

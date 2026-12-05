@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from .ai_provider import AIProviderError
+from .benchmark import write_benchmark_report
 from .analyzer import analyze_repository
 from .generator import generate_challenges
 from .edge_cases import discover_edge_cases
@@ -41,6 +42,13 @@ def main() -> None:
     )
     edge_cases.add_argument("challenges_json", type=Path)
     edge_cases.add_argument("--out", type=Path, default=Path("output/edge_cases"))
+
+    benchmark = commands.add_parser(
+        "benchmark-references",
+        help="Compare saved evidence-readiness reports across challenge references.",
+    )
+    benchmark.add_argument("reference_dirs", nargs="+", type=Path)
+    benchmark.add_argument("--out", type=Path, default=Path("output/benchmark_report.json"))
 
     evaluate = commands.add_parser(
         "evaluate-reference",
@@ -99,6 +107,21 @@ def main() -> None:
             )
         print(f"Discovered reviewable edge-case scenarios for {len(reports)} challenge(s) in: {args.out}")
         print("Inputs and expected results remain placeholders. No generated code was executed.")
+        return
+
+    if args.command == "benchmark-references":
+        try:
+            report_path = write_benchmark_report(args.reference_dirs, args.out)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            parser.error(str(exc))
+        print("Benchmarked {} challenge(s).".format(report["challenge_count"]))
+        print("Average evidence-readiness score: {:.2f}/100".format(report["average_score"]))
+        print("Benchmark status: {}".format(report["status"]))
+        for item in report["rankings"]:
+            print("{rank}. {challenge_id} — {score:.2f}/100 ({evaluation_status})".format(**item))
+        print("Report saved to: {}".format(report_path))
+        print("This compares evidence readiness, NOT solution correctness or model skill.")
         return
 
     if args.command == "evaluate-reference":

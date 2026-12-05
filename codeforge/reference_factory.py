@@ -38,8 +38,15 @@ def build_reference_artifacts(challenge: dict[str, Any]) -> dict[str, Any]:
     for key in ("solution_code", "test_code", "explanation"):
         if not isinstance(data[key], str) or not data[key].strip():
             raise ValueError(f"AI response field {key} must be a non-empty string")
-    if not isinstance(data["assumptions"], list):
-        raise ValueError("AI response field assumptions must be a list")
+    assumptions = data["assumptions"]
+    if assumptions is None:
+        assumptions = []
+    elif isinstance(assumptions, str):
+        assumptions = [assumptions] if assumptions.strip() else []
+    if not isinstance(assumptions, list) or not all(
+        isinstance(item, str) for item in assumptions
+    ):
+        raise ValueError("AI response field assumptions must be a list of strings")
 
     return {
         "challenge_id": str(challenge["challenge_id"]),
@@ -48,7 +55,7 @@ def build_reference_artifacts(challenge: dict[str, Any]) -> dict[str, Any]:
         "solution_code": data["solution_code"],
         "test_code": data["test_code"],
         "explanation": data["explanation"],
-        "assumptions": data["assumptions"],
+        "assumptions": assumptions,
         "status": "ai_generated_requires_review",
         "execution_status": "not_executed",
         "safety_note": (

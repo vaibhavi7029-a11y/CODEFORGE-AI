@@ -29,6 +29,16 @@ python -m codeforge.cli plan-tests output/challenges.json --out output/test_plan
 pytest
 ```
 
+## Edge-case discovery
+
+Generate deterministic, reviewable edge-case suggestions from challenge wording:
+
+```bash
+python -m codeforge.cli discover-edge-cases output/challenges.json --out output/edge_cases
+```
+
+The command suggests normal, boundary, invalid-input, regression, and keyword-specific scenarios. Inputs and expected results remain `TO_BE_DEFINED` until a reviewer supplies a trusted oracle. This heuristic feature does not execute generated code or certify correctness.
+
 ## AI-assisted reference generation
 
 The reference generator uses an OpenAI-compatible Chat Completions API. Configure credentials in your local environment; never commit API keys.
@@ -84,6 +94,7 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [x] Deterministic test-plan skeleton generation
 - [x] Configurable AI provider client
 - [x] AI-assisted reference solution and test draft generation
+- [x] Deterministic edge-case scenario discovery (review-only)
 - [ ] Isolated execution and trusted test-oracle verification
 - [ ] Duplicate detection and challenge quality scoring
 - [ ] Evaluation reports and reproducibility evidence

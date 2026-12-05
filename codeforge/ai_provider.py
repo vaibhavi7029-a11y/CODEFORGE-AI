@@ -9,6 +9,40 @@ class AIProviderError(RuntimeError):
     """Raised when AI configuration or a provider request fails."""
 
 
+def _parse_json_object(content: object) -> dict:
+    """Parse provider JSON, tolerating Markdown fences and leading commentary."""
+    if isinstance(content, list):
+        # Some OpenAI-compatible providers return text content as typed blocks.
+        content = "\\n".join(
+            block.get("text", "") for block in content
+            if isinstance(block, dict) and isinstance(block.get("text"), str)
+        )
+    if not isinstance(content, str):
+        raise AIProviderError("AI provider returned an unsupported message content format.")
+    cleaned = content.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\\n".join(lines).strip()
+    try:
+        parsed = json.loads(cleaned)
+    except json.JSONDecodeError:
+        # Recover a JSON object if the model added a short preamble or suffix.
+        start = cleaned.find("{")
+        if start < 0:
+            raise AIProviderError("AI provider response did not contain a JSON object.")
+        try:
+            parsed, _ = json.JSONDecoder().raw_decode(cleaned[start:])
+        except json.JSONDecodeError as exc:
+            raise AIProviderError("AI provider response was not valid JSON chat output.") from exc
+    if not isinstance(parsed, dict):
+        raise AIProviderError("AI provider must return a JSON object.")
+    return parsed
+
+
 def generate_json(system_prompt: str, user_prompt: str) -> tuple[dict, str]:
     """Call a configured OpenAI-compatible provider and parse its JSON response.
 
@@ -54,9 +88,7 @@ def generate_json(system_prompt: str, user_prompt: str) -> tuple[dict, str]:
 
     try:
         content = result["choices"][0]["message"]["content"]
-        data = json.loads(content)
-    except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
-        raise AIProviderError("AI provider response was not valid JSON chat output.") from exc
-    if not isinstance(data, dict):
-        raise AIProviderError("AI provider must return a JSON object.")
+    except (KeyError, IndexError, TypeError) as exc:
+        raise AIProviderError("AI provider response did not contain chat message content.") from exc
+    data = _parse_json_object(content)
     return data, model

@@ -6,6 +6,7 @@ from pathlib import Path
 from .ai_provider import AIProviderError
 from .analyzer import analyze_repository
 from .generator import generate_challenges
+from .edge_cases import discover_edge_cases
 from .reference_factory import write_reference_artifacts
 from .test_factory import build_test_plan
 
@@ -33,6 +34,13 @@ def main() -> None:
     plan.add_argument("challenges_json", type=Path, help="JSON file containing one challenge or a list of challenges.")
     plan.add_argument("--out", type=Path, default=Path("output/test_plans"))
 
+    edge_cases = commands.add_parser(
+        "discover-edge-cases",
+        help="Discover reviewable edge-case scenarios from challenge JSON.",
+    )
+    edge_cases.add_argument("challenges_json", type=Path)
+    edge_cases.add_argument("--out", type=Path, default=Path("output/edge_cases"))
+
     reference = commands.add_parser(
         "generate-reference",
         help="Use a configured AI provider to draft a reference solution and pytest tests.",
@@ -41,6 +49,48 @@ def main() -> None:
     reference.add_argument("--out", type=Path, default=Path("output/references"))
 
     args = parser.parse_args()
+
+    if args.command == "discover-edge-cases":
+        payload = json.loads(args.challenges_json.read_text(encoding="utf-8"))
+        challenges = payload if isinstance(payload, list) else [payload]
+        if not challenges:
+            parser.error("No challenges found in the input JSON.")
+        try:
+            reports = [discover_edge_cases(challenge) for challenge in challenges]
+        except ValueError as exc:
+            parser.error(str(exc))
+        args.out.mkdir(parents=True, exist_ok=True)
+        write_json(args.out / "edge_cases.json", reports)
+        for report in reports:
+            lines = [
+                f"# Edge-case discovery: {report['challenge_title']}", "",
+                f"**Challenge ID:** {report['challenge_id']}", "",
+                f"**Method:** {report['discovery_method']}", "",
+                "## Suggested scenarios",
+            ]
+            for scenario in report["scenarios"]:
+                lines.extend([
+                    f"### {scenario['scenario_id']} — {scenario['title']}",
+                    f"- Category: {scenario['category']}",
+                    f"- Why test it: {scenario['rationale']}",
+                    f"- Input: {scenario['input']}",
+                    f"- Expected result: {scenario['expected_result']}",
+                    f"- Review: {scenario['review_status']}", "",
+                ])
+            lines.extend([
+                "## Limitations",
+                *[f"- {item}" for item in report["limitations"]],
+                "",
+                "**Execution status:** not executed",
+                "**Oracle status:** not defined",
+                "",
+            ])
+            (args.out / f"{report['challenge_id']}_edge_cases.md").write_text(
+                "\\n".join(lines), encoding="utf-8"
+            )
+        print(f"Discovered reviewable edge-case scenarios for {len(reports)} challenge(s) in: {args.out}")
+        print("Inputs and expected results remain placeholders. No generated code was executed.")
+        return
 
     if args.command == "generate-reference":
         payload = json.loads(args.challenges_json.read_text(encoding="utf-8"))

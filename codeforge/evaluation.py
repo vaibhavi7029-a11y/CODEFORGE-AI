@@ -1,6 +1,7 @@
 """Evidence-based evaluation of reference artifacts and reviewed pytest results."""
 from __future__ import annotations
 
+import ast
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -73,10 +74,48 @@ def evaluate_reference_artifacts(
         raise ValueError(f"could not read reference metadata: {exc}") from exc
 
     validation = metadata.get("static_validation", {})
+    static_errors = []
+    solution_path = reference_dir / "reference_solution.py"
+    test_path = reference_dir / "test_reference_solution.py"
+    try:
+        solution_tree = ast.parse(solution_path.read_text(encoding="utf-8"))
+        solution_syntax = True
+    except (OSError, SyntaxError) as exc:
+        solution_tree = None
+        solution_syntax = False
+        static_errors.append(f"solution syntax/file check: {exc}")
+
+    try:
+        test_tree = ast.parse(test_path.read_text(encoding="utf-8"))
+        test_syntax = True
+    except (OSError, SyntaxError) as exc:
+        test_tree = None
+        test_syntax = False
+        static_errors.append(f"test syntax/file check: {exc}")
+
+    test_functions = [] if test_tree is None else [
+        node for node in test_tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name.startswith("test_")
+    ]
+    imports_reference = False if test_tree is None else any(
+        (isinstance(node, ast.ImportFrom) and node.module == "reference_solution")
+        or (
+            isinstance(node, ast.Import)
+            and any(alias.name == "reference_solution" for alias in node.names)
+        )
+        for node in test_tree.body
+    )
+    test_discovery = bool(test_functions) and imports_reference
+    if test_tree is not None and not test_discovery:
+        static_errors.append(
+            "test discovery/import check: expected a module-level test_ function "
+            "and an import from reference_solution"
+        )
     checks = {
-        "solution_syntax": validation.get("solution_syntax") == "passed",
-        "test_syntax": validation.get("test_syntax") == "passed",
-        "test_discovery": validation.get("test_discovery") == "passed",
+        "solution_syntax": solution_syntax,
+        "test_syntax": test_syntax,
+        "test_discovery": test_discovery,
     }
     weights = {"solution_syntax": 20, "test_syntax": 20, "test_discovery": 10}
     static_score = sum(weights[name] for name, passed in checks.items() if passed)

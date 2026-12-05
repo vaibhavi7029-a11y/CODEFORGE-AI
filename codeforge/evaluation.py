@@ -69,7 +69,7 @@ def evaluate_reference_artifacts(
     """
     metadata_path = reference_dir / "reference_metadata.json"
     try:
-        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8-sig"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"could not read reference metadata: {exc}") from exc
 
@@ -78,7 +78,7 @@ def evaluate_reference_artifacts(
     solution_path = reference_dir / "reference_solution.py"
     test_path = reference_dir / "test_reference_solution.py"
     try:
-        solution_tree = ast.parse(solution_path.read_text(encoding="utf-8"))
+        solution_tree = ast.parse(solution_path.read_text(encoding="utf-8-sig"))
         solution_syntax = True
     except (OSError, SyntaxError) as exc:
         solution_tree = None
@@ -86,7 +86,7 @@ def evaluate_reference_artifacts(
         static_errors.append(f"solution syntax/file check: {exc}")
 
     try:
-        test_tree = ast.parse(test_path.read_text(encoding="utf-8"))
+        test_tree = ast.parse(test_path.read_text(encoding="utf-8-sig"))
         test_syntax = True
     except (OSError, SyntaxError) as exc:
         test_tree = None

@@ -128,5 +128,5 @@ def write_evaluation_report(
     report = evaluate_reference_artifacts(reference_dir, junit_xml)
     target = output_path or reference_dir / "evaluation_report.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return target

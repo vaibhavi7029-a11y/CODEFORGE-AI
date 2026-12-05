@@ -46,9 +46,12 @@ def _parse_json_object(content: object) -> dict:
                     output.append(char)
                     in_string = False
                 elif code < 0x20:
-                    output.append({10: "\\n", 13: "\\r", 9: "\\t"}.get(
-                        code, f"\\u{code:04x}"
-                    ))
+                    slash = chr(92)
+                    output.append({
+                        10: slash + "n",
+                        13: slash + "r",
+                        9: slash + "t",
+                    }.get(code, slash + "u" + f"{code:04x}"))
                 else:
                     output.append(char)
             else:

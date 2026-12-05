@@ -2,25 +2,17 @@
 
 Autonomous Coding Challenge Generation & Evaluation Platform
 
-CODEFORGE AI turns an existing software repository into reproducible coding challenges. It analyzes a codebase, drafts a structured task, and records source evidence so challenge quality can be reviewed.
+CODEFORGE AI turns an existing Python repository into reviewable coding challenges. It analyzes a codebase, drafts tasks, creates test-plan skeletons, and can use a configured AI provider to draft reference solutions and pytest tests.
 
-> Status: MVP foundation. The current version provides deterministic static analysis, challenge drafting, and reviewable test-plan skeletons. Tasks and test plans are not automatically verified.
+> Status: Hackathon MVP in progress. AI-generated solutions and tests are drafts, not trusted oracles. They are not executed or certified by the current version.
 
 ## Challenge 01 — Coding Task Factory
 
-- Generate realistic software-development tasks from an existing codebase.
-- Include clear requirements and acceptance criteria.
-- Create test-plan skeletons covering normal, boundary, invalid-input, and regression scenarios.
-- Keep expected results explicitly unverified until backed by a trusted oracle.
-- Demonstrate variety, reliability, and repeatability.
-
-## MVP scope
-
-- Scan local Python repositories without importing or executing their code.
-- Extract modules, classes, functions, docstrings, and TODO/FIXME markers.
-- Generate evidence-linked challenge briefs.
-- Use a stable seed for repeatable generation.
-- Export challenge and test-plan JSON/Markdown.
+- Analyze an existing Python codebase without importing or executing it.
+- Generate deterministic, evidence-linked challenge drafts.
+- Create reviewable test-plan skeletons.
+- Optionally call an OpenAI-compatible AI provider to draft reference solution and pytest artifacts.
+- Preserve provenance and explicit unverified statuses.
 
 ## Quick start
 
@@ -37,23 +29,52 @@ python -m codeforge.cli plan-tests output/challenges.json --out output/test_plan
 pytest
 ```
 
+## AI-assisted reference generation
+
+The reference generator uses an OpenAI-compatible Chat Completions API. Configure credentials in your local environment; never commit API keys.
+
+Windows PowerShell:
+
+```powershell
+$env:CODEFORGE_AI_API_KEY="your-provider-api-key"
+$env:CODEFORGE_AI_BASE_URL="https://api.openai.com/v1"
+$env:CODEFORGE_AI_MODEL="gpt-4o-mini"
+```
+
+Optional variables:
+- `CODEFORGE_AI_BASE_URL`: provider API base URL (defaults to OpenAI).
+- `CODEFORGE_AI_MODEL`: model name (defaults to `gpt-4o-mini`).
+
+Generate reference artifacts after creating challenges:
+
+```bash
+python -m codeforge.cli generate-reference output/challenges.json --out output/references
+```
+
+For each challenge, this writes:
+- `reference_solution.py`
+- `test_reference_solution.py`
+- `reference_metadata.json`
+
+The metadata records provider model, assumptions, and the explicit statuses `ai_generated_requires_review` and `not_executed`. The current command does not run generated code. Review all generated artifacts before use. Do not use untrusted generated code against real data or credentials.
+
 ## Test-plan workflow
 
-The `plan-tests` command creates four reviewable scenario types for each challenge:
-
+The `plan-tests` command creates four reviewable scenario types:
 1. Happy path — normal valid input.
 2. Boundary — minimum, maximum, empty, or single-item cases where relevant.
 3. Invalid input — malformed or unsupported input.
 4. Regression — existing behavior that must remain compatible.
 
-The generated inputs and expected results are intentionally marked `TO_BE_DEFINED`. A human reviewer or trusted reference implementation must provide the oracle before tests can be executed or used for scoring. A test-plan skeleton is not proof that a solution is correct.
+Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or trusted reference implementation supplies the oracle.
 
 ## Reliability and safety
 
-- Traceability: every challenge points to a source file and symbol.
-- Repeatability: identical challenge data and seed produce the same test-plan IDs and content.
-- Reviewability: tasks remain drafts until requirements, reference solution, and tests are verified.
-- Safety: repository analysis parses source only; this version does not execute repository code or untrusted generated solutions.
+- Traceability: each challenge points to source evidence.
+- Repeatability: deterministic challenge and test-plan generation uses a seed.
+- AI provenance: provider model and assumptions are recorded.
+- Reviewability: AI outputs remain drafts until independently reviewed and tested.
+- Safety: repository analysis parses source only; generated solution/test code is not executed by this version.
 
 ## Roadmap
 
@@ -61,8 +82,9 @@ The generated inputs and expected results are intentionally marked `TO_BE_DEFINE
 - [x] Static repository analysis
 - [x] Deterministic, evidence-linked challenge drafts
 - [x] Deterministic test-plan skeleton generation
-- [ ] Reference-solution authoring and provenance workflow
-- [ ] Trusted test-oracle creation and isolated execution
+- [x] Configurable AI provider client
+- [x] AI-assisted reference solution and test draft generation
+- [ ] Isolated execution and trusted test-oracle verification
 - [ ] Duplicate detection and challenge quality scoring
 - [ ] Evaluation reports and reproducibility evidence
-- [ ] Optional LLM provider integration
+- [ ] Dashboard for challenge and evaluation results

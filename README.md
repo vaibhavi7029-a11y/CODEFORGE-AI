@@ -39,6 +39,19 @@ python -m codeforge.cli discover-edge-cases output/challenges.json --out output/
 
 The command suggests normal, boundary, invalid-input, regression, and keyword-specific scenarios. Inputs and expected results remain `TO_BE_DEFINED` until a reviewer supplies a trusted oracle. This heuristic feature does not execute generated code or certify correctness.
 
+## Evidence-based reference evaluation
+
+Create a transparent evaluation report from static validation metadata. Optionally import a JUnit XML report produced by a test run that you reviewed and explicitly chose to execute:
+
+```bash
+python -m codeforge.cli evaluate-reference output/references/CF-4e1bf172
+python -m codeforge.cli evaluate-reference output/references/CF-4e1bf172 --junit-xml output/references/CF-4e1bf172/junit.xml
+```
+
+The score is an **evidence-readiness score**, not a correctness score. Static checks contribute up to 50 points; imported pytest pass-rate evidence contributes up to 50 points. The evaluator does not execute generated code. Passing tests do not prove that expected results are correct or complete.
+
+To create JUnit XML, only after reviewing the generated solution and tests and deciding they are safe to run, you can run pytest yourself with `--junitxml=junit.xml` from that challenge's reference directory. Do not run untrusted generated code on systems or data containing secrets.
+
 ## AI-assisted reference generation
 
 The reference generator uses an OpenAI-compatible Chat Completions API. Configure credentials in your local environment; never commit API keys.
@@ -97,5 +110,6 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [x] Deterministic edge-case scenario discovery (review-only)
 - [ ] Isolated execution and trusted test-oracle verification
 - [ ] Duplicate detection and challenge quality scoring
-- [ ] Evaluation reports and reproducibility evidence
+- [x] Evidence-readiness evaluation reports with optional JUnit import (no code execution)
+- [ ] Isolated execution and trusted test-oracle verification
 - [ ] Dashboard for challenge and evaluation results

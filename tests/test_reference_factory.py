@@ -77,3 +77,21 @@ def test_rejects_missing_provider_fields(monkeypatch):
             "challenge_id": "CF-123", "title": "T",
             "requirements": [], "acceptance_criteria": [],
         })
+
+
+from codeforge.ai_provider import _parse_json_object
+
+
+def test_parse_json_object_with_markdown_fence():
+    parsed = _parse_json_object('\\n```json\\n{"solution_code": "pass", "assumptions": []}\\n```')
+    assert parsed["assumptions"] == []
+
+
+def test_parse_json_object_with_leading_commentary():
+    parsed = _parse_json_object('Here is the JSON:\\n{"solution_code": "pass"}')
+    assert parsed["solution_code"] == "pass"
+
+
+def test_parse_json_object_with_typed_text_blocks():
+    parsed = _parse_json_object([{"type": "text", "text": '{"ok": true}'}])
+    assert parsed["ok"] is True

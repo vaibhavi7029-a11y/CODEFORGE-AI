@@ -3,8 +3,10 @@ import argparse
 import json
 from pathlib import Path
 
+from .ai_provider import AIProviderError
 from .analyzer import analyze_repository
 from .generator import generate_challenges
+from .reference_factory import write_reference_artifacts
 from .test_factory import build_test_plan
 
 
@@ -31,7 +33,28 @@ def main() -> None:
     plan.add_argument("challenges_json", type=Path, help="JSON file containing one challenge or a list of challenges.")
     plan.add_argument("--out", type=Path, default=Path("output/test_plans"))
 
+    reference = commands.add_parser(
+        "generate-reference",
+        help="Use a configured AI provider to draft a reference solution and pytest tests.",
+    )
+    reference.add_argument("challenges_json", type=Path)
+    reference.add_argument("--out", type=Path, default=Path("output/references"))
+
     args = parser.parse_args()
+
+    if args.command == "generate-reference":
+        payload = json.loads(args.challenges_json.read_text(encoding="utf-8"))
+        challenges = payload if isinstance(payload, list) else [payload]
+        if not challenges:
+            parser.error("No challenges found in the input JSON.")
+        try:
+            for challenge in challenges:
+                target = write_reference_artifacts(challenge, args.out)
+                print(f"Generated reviewable reference artifacts: {target}")
+        except (AIProviderError, ValueError) as exc:
+            parser.error(str(exc))
+        print("Generated code was NOT executed. Review it before use; correctness is not certified.")
+        return
 
     if args.command == "plan-tests":
         payload = json.loads(args.challenges_json.read_text(encoding="utf-8"))

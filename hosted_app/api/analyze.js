@@ -1,20 +1,25 @@
-// Hosted backend source for CODEFORGE AI Coding Task Factory.
-// Runtime: Hatchable JavaScript API. Public repositories only.
-// AI output remains a draft; this endpoint never executes generated code.
 import { ai } from "hatchable";
 export const access = "public";
 export const methods = ["POST"];
-
 function parseUrl(input) {
-  const u = new URL(input);
+  let u;
+  try { u = new URL(input); } catch { throw new Error("Enter a valid GitHub repository URL."); }
   if (u.hostname !== "github.com") throw new Error("Only public github.com repositories are supported.");
   const p = u.pathname.split("/").filter(Boolean);
   if (p.length < 2) throw new Error("Use https://github.com/owner/repo.");
-  return { owner:p[0], repo:p[1].replace(".git","") };
+  return {owner:p[0],repo:p[1].replace(".git","")};
+}
+function githubHeaders() {
+  const h = {Accept:"application/vnd.github+json","User-Agent":"CODEFORGE-AI"};
+  if (process.env.GITHUB_TOKEN) h.Authorization = "Bearer " + process.env.GITHUB_TOKEN;
+  return h;
 }
 async function getJson(url) {
-  const r = await fetch(url,{headers:{Accept:"application/vnd.github+json","User-Agent":"CODEFORGE-AI"}});
-  if (!r.ok) throw new Error(r.status === 404 ? "Repository not found or not public." : "GitHub API error " + r.status);
+  const r = await fetch(url,{headers:githubHeaders()});
+  if (!r.ok) {
+    if (r.status === 403) throw new Error("GitHub API rate limit reached. Add a read-only GITHUB_TOKEN in project Setup, then retry.");
+    throw new Error(r.status === 404 ? "Repository not found or not public." : "GitHub API error " + r.status);
+  }
   return r.json();
 }
 export default async function(req,res) {
@@ -31,7 +36,7 @@ export default async function(req,res) {
     if (!files.length) throw new Error("No eligible Python files found. This MVP currently supports Python repositories.");
     const source = [];
     for (const f of files) {
-      const r = await fetch("https://raw.githubusercontent.com/" + id.owner + "/" + id.repo + "/" + commit.sha + "/" + f.path);
+      const r = await fetch("https://raw.githubusercontent.com/" + id.owner + "/" + id.repo + "/" + commit.sha + "/" + f.path,{headers:githubHeaders()});
       if (r.ok) source.push({path:f.path,code:(await r.text()).slice(0,9000)});
     }
     const summary = source.map(f=>({path:f.path,functions:[...f.code.matchAll(/def\s+([A-Za-z_]\w*)\s*\(/g)].map(x=>x[1]),classes:[...f.code.matchAll(/class\s+([A-Za-z_]\w*)/g)].map(x=>x[1]),lines:f.code.split("\n").length}));

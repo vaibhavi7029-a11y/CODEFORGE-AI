@@ -95,7 +95,7 @@ def main() -> None:
                 "",
             ])
             (args.out / f"{report['challenge_id']}_edge_cases.md").write_text(
-                "\\n".join(lines), encoding="utf-8"
+                "\n".join(lines), encoding="utf-8"
             )
         print(f"Discovered reviewable edge-case scenarios for {len(reports)} challenge(s) in: {args.out}")
         print("Inputs and expected results remain placeholders. No generated code was executed.")

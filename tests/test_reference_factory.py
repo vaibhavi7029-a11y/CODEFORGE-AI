@@ -122,12 +122,12 @@ def test_rejects_tests_without_module_level_test_function(monkeypatch):
 
 
 def test_parse_json_object_with_markdown_fence():
-    parsed = _parse_json_object('\\n```json\\n{"solution_code": "pass", "assumptions": []}\\n```')
+    parsed = _parse_json_object('\n```json\n{"solution_code": "pass", "assumptions": []}\n```')
     assert parsed["assumptions"] == []
 
 
 def test_parse_json_object_with_leading_commentary():
-    parsed = _parse_json_object('Here is the JSON:\\n{"solution_code": "pass"}')
+    parsed = _parse_json_object('Here is the JSON:\n{"solution_code": "pass"}')
     assert parsed["solution_code"] == "pass"
 
 
@@ -137,10 +137,10 @@ def test_parse_json_object_with_typed_text_blocks():
 
 
 def test_parse_json_object_with_literal_newline_inside_string():
-    parsed = _parse_json_object('{"explanation": "first line\\nsecond line", "assumptions": []}')
-    assert parsed["explanation"] == "first line\\nsecond line"
+    parsed = _parse_json_object('{"explanation": "first line\nsecond line", "assumptions": []}')
+    assert parsed["explanation"] == "first line\nsecond line"
 
 
 def test_parse_json_object_with_literal_tab_inside_string():
-    parsed = _parse_json_object('{"explanation": "first\\tsecond", "assumptions": []}')
-    assert parsed["explanation"] == "first\\tsecond"
+    parsed = _parse_json_object('{"explanation": "first\tsecond", "assumptions": []}')
+    assert parsed["explanation"] == "first\tsecond"

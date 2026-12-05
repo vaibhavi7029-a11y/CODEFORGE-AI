@@ -7,6 +7,7 @@ from .ai_provider import AIProviderError
 from .analyzer import analyze_repository
 from .generator import generate_challenges
 from .edge_cases import discover_edge_cases
+from .evaluation import write_evaluation_report
 from .reference_factory import write_reference_artifacts
 from .test_factory import build_test_plan
 
@@ -40,6 +41,14 @@ def main() -> None:
     )
     edge_cases.add_argument("challenges_json", type=Path)
     edge_cases.add_argument("--out", type=Path, default=Path("output/edge_cases"))
+
+    evaluate = commands.add_parser(
+        "evaluate-reference",
+        help="Score reference-artifact validation evidence and optional JUnit results.",
+    )
+    evaluate.add_argument("reference_dir", type=Path)
+    evaluate.add_argument("--junit-xml", type=Path, default=None)
+    evaluate.add_argument("--out", type=Path, default=None)
 
     reference = commands.add_parser(
         "generate-reference",
@@ -90,6 +99,29 @@ def main() -> None:
             )
         print(f"Discovered reviewable edge-case scenarios for {len(reports)} challenge(s) in: {args.out}")
         print("Inputs and expected results remain placeholders. No generated code was executed.")
+        return
+
+    if args.command == "evaluate-reference":
+        try:
+            report_path = write_evaluation_report(
+                args.reference_dir, args.junit_xml, args.out
+            )
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"Evidence-readiness score: {report['score']:.2f}/{report['score_out_of']}")
+        print(f"Evaluation status: {report['status']}")
+        if report["execution_results"] is None:
+            print("No JUnit report supplied; execution evidence is pending.")
+        else:
+            results = report["execution_results"]
+            print(
+                f"Imported pytest results: {results['passed']} passed, "
+                f"{results['failures']} failed, {results['errors']} errors, "
+                f"{results['skipped']} skipped."
+            )
+        print(f"Report saved to: {report_path}")
+        print("This is an evidence-readiness score, NOT a correctness certification.")
         return
 
     if args.command == "generate-reference":

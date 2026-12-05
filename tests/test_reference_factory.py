@@ -31,6 +31,42 @@ def test_validates_provider_payload(monkeypatch):
     assert artifact["execution_status"] == "not_executed"
 
 
+def test_normalizes_string_assumptions(monkeypatch):
+    monkeypatch.setattr(
+        reference_factory,
+        "generate_json",
+        lambda *_: ({
+            "solution_code": "def answer():\\n    return 42\\n",
+            "test_code": "def test_answer():\\n    assert answer() == 42\\n",
+            "explanation": "Returns the answer.",
+            "assumptions": "Inputs are valid.",
+        }, "test-model"),
+    )
+    artifact = reference_factory.build_reference_artifacts({
+        "challenge_id": "CF-124", "title": "Answer",
+        "requirements": [], "acceptance_criteria": [],
+    })
+    assert artifact["assumptions"] == ["Inputs are valid."]
+
+
+def test_accepts_null_assumptions_as_empty_list(monkeypatch):
+    monkeypatch.setattr(
+        reference_factory,
+        "generate_json",
+        lambda *_: ({
+            "solution_code": "def answer():\\n    return 42\\n",
+            "test_code": "def test_answer():\\n    assert answer() == 42\\n",
+            "explanation": "Returns the answer.",
+            "assumptions": None,
+        }, "test-model"),
+    )
+    artifact = reference_factory.build_reference_artifacts({
+        "challenge_id": "CF-125", "title": "Answer",
+        "requirements": [], "acceptance_criteria": [],
+    })
+    assert artifact["assumptions"] == []
+
+
 def test_rejects_missing_provider_fields(monkeypatch):
     monkeypatch.setattr(
         reference_factory, "generate_json",

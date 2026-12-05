@@ -27,6 +27,37 @@ def _parse_json_object(content: object) -> dict:
         if lines and lines[-1].strip() == "```":
             lines = lines[:-1]
         cleaned = "\n".join(lines).strip()
+    # Some compatible providers occasionally emit literal control characters
+    # inside JSON strings. Escape those characters without changing normal JSON.
+    def escape_string_controls(value: str) -> str:
+        output = []
+        in_string = False
+        escaped = False
+        for char in value:
+            code = ord(char)
+            if in_string:
+                if escaped:
+                    output.append(char)
+                    escaped = False
+                elif char == "\\\\":
+                    output.append(char)
+                    escaped = True
+                elif char == '"':
+                    output.append(char)
+                    in_string = False
+                elif code < 0x20:
+                    output.append({10: "\\\\n", 13: "\\\\r", 9: "\\\\t"}.get(
+                        code, f"\\\\u{code:04x}"
+                    ))
+                else:
+                    output.append(char)
+            else:
+                output.append(char)
+                if char == '"':
+                    in_string = True
+        return "".join(output)
+
+    cleaned = escape_string_controls(cleaned)
     try:
         parsed = json.loads(cleaned)
     except json.JSONDecodeError:
@@ -37,7 +68,10 @@ def _parse_json_object(content: object) -> dict:
         try:
             parsed, _ = json.JSONDecoder().raw_decode(cleaned[start:])
         except json.JSONDecodeError as exc:
-            raise AIProviderError("AI provider response was not valid JSON chat output.") from exc
+            raise AIProviderError(
+                "AI provider response was not valid JSON chat output. "
+                "The model may have returned truncated or malformed JSON; retry the request."
+            ) from exc
     if not isinstance(parsed, dict):
         raise AIProviderError("AI provider must return a JSON object.")
     return parsed

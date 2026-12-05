@@ -17,6 +17,13 @@ def make_reference(tmp_path):
             "execution": "not_run",
         },
     }), encoding="utf-8")
+    (tmp_path / "reference_solution.py").write_text(
+        "def add(a, b):\\n    return a + b\\n", encoding="utf-8"
+    )
+    (tmp_path / "test_reference_solution.py").write_text(
+        "from reference_solution import add\\n\\ndef test_add():\\n    assert add(1, 2) == 3\\n",
+        encoding="utf-8",
+    )
     return tmp_path
 
 
@@ -79,6 +86,25 @@ def test_invalid_junit_raises_clear_error(tmp_path):
     junit.write_text("<not-closed>", encoding="utf-8")
     with pytest.raises(ValueError, match="JUnit XML"):
         evaluate_reference_artifacts(reference, junit)
+
+
+
+def test_rechecks_current_files_instead_of_trusting_old_metadata(tmp_path):
+    reference = make_reference(tmp_path)
+    (reference / "reference_solution.py").write_text("def add(:\\n pass", encoding="utf-8")
+    report = evaluate_reference_artifacts(reference)
+    assert report["score"] == 30
+    assert report["static_validation"]["solution_syntax"] == "failed"
+    assert report["static_errors"]
+
+
+def test_rejects_test_file_without_discoverable_import(tmp_path):
+    reference = make_reference(tmp_path)
+    (reference / "test_reference_solution.py").write_text(
+        "def helper():\\n    return 3\\n", encoding="utf-8"
+    )
+    report = evaluate_reference_artifacts(reference)
+    assert report["static_validation"]["test_discovery"] == "failed"
 
 
 def test_writes_report_file(tmp_path):

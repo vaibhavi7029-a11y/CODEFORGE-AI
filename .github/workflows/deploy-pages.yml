@@ -1,4 +1,5 @@
 name: Deploy CODEFORGE AI dashboard to GitHub Pages
+# Deploy the static dashboard whenever its source or deployment workflow changes.
 on:
   push:
     branches: [main]

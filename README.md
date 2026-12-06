@@ -147,3 +147,26 @@ The GitHub Pages edition accepts public GitHub repository URLs, pins the selecte
 The dashboard also supports configurable challenge difficulty (Beginner / Intermediate / Advanced), challenge focus (input validation, edge cases, backward compatibility, performance, error handling, or API behavior), source-symbol selection after an initial scan, Markdown export, copyable task briefs, and a five-item browser-local recent-task history. History stays in the current browser and is not uploaded. The JSON export includes the selected configuration.
 
 **Architecture limitation:** GitHub Pages is static hosting; it cannot securely run a private AI API key or a server-side model call. The browser-side quality audit is a transparent heuristic and is separate from the Python CLI audit. This Pages edition therefore uses deterministic task scaffolding, not live AI generation. It does not modify the target repository or execute generated code. The `hosted_app/` folder contains a separate optional server-backed prototype, but it is not required for the direct GitHub Pages website. Never put API keys in `index.html` or any public GitHub file.
+
+
+## Harbor v0.25.x — designated Click repository
+
+The integration branch adds a Harbor task exporter and a first sample task grounded in the required `pallets/click` repository.
+
+- Required repository: https://github.com/pallets/click
+- Verified baseline commit: `08b803cf32ceb2ae6a772c62d5da42757a897d44`
+- Harbor target: `v0.25.0`
+- Sample package: `harbor_tasks/click-xdg-config-home/`
+- Exporter: `codeforge/harbor_export.py`
+
+The sample challenge asks the agent to ignore a relative or empty `XDG_CONFIG_HOME` value when resolving the Click application config directory, while preserving existing absolute-path and platform behavior. It includes a pinned Docker environment, verifier tests, and a reference solution.
+
+The exporter refuses to create a Harbor package unless the task specification supplies a designated repository, a full 40-character baseline SHA, a reference solution, and verifier test code. This prevents draft-only challenge descriptions from being silently represented as runnable tasks.
+
+Generate a Harbor package from a reviewed JSON specification:
+
+```bash
+python -m codeforge.harbor_export specs/click-xdg-config-home.json --out output/harbor
+```
+
+**Validation boundary:** the task package has been authored to the Harbor v0.25.0 task layout, but a Docker build and Harbor run are still required before claiming runtime validation or a passing reward.

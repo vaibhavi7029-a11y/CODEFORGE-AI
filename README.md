@@ -123,18 +123,12 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [ ] Dashboard for challenge and evaluation results
 
 
-## Hosted web app — Track 1
+## GitHub Pages web app — Track 1
 
-A hosted repository-driven Coding Task Factory is available at:
+**Direct website:** https://vaibhavi7029-a11y.github.io/CODEFORGE-AI/
 
-- App: https://codeforge-ai-coding.hatchable.site
-- Project console (visibility and AI provider setup): https://hatchable.com/console/projects/codeforge-ai-coding
+The website source is the root [`index.html`](index.html). GitHub Actions deploys it automatically whenever `index.html` changes on `main`.
 
-The hosted app accepts public GitHub repository URLs, reads a pinned commit snapshot, inspects Python source files, and returns a feature-task package with requirements, acceptance criteria, an implementation draft, feature-test draft, regression-test draft, and provenance metadata. It does not modify the target repository or execute generated code.
+The GitHub Pages edition accepts public GitHub repository URLs, pins the selected branch's commit, inspects Python source files, identifies functions and classes, and creates a deterministic feature-task package with requirements, acceptance criteria, implementation steps, feature-test and regression-test plans, plus provenance. It is read-only and lets users export the task package as JSON.
 
-Hosted source files are mirrored in [hosted_app/](hosted_app/):
-- `hosted_app/public/index.html` — web interface
-- `hosted_app/api/analyze.js` — repository analysis endpoint
-- `hosted_app/hatchable.toml` — Google AI provider declaration
-
-**Important setup:** the hosted project is private by default. To let judges access it, change project visibility to Public in the Hatchable console Settings. To enable AI task generation, add a fresh Google Gemini API key in the project's Setup page; never commit or paste the key into GitHub. Add a read-only GitHub personal access token as `GITHUB_TOKEN` in Setup if GitHub's unauthenticated API rate limit is reached. Until credentials are configured, the app returns a deterministic review scaffold. AI-generated code and tests remain untrusted drafts requiring human review; no execution or correctness certification is claimed.
+**Architecture limitation:** GitHub Pages is static hosting; it cannot securely run a private AI API key or a server-side model call. This Pages edition therefore uses deterministic task scaffolding, not live AI generation. It does not modify the target repository or execute generated code. The `hosted_app/` folder contains a separate optional server-backed prototype, but it is not required for the direct GitHub Pages website. Never put API keys in `index.html` or any public GitHub file.

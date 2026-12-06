@@ -132,7 +132,9 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [x] Duplicate detection and challenge quality scoring
 - [x] Evidence-readiness evaluation reports with optional JUnit import (no code execution)
 - [ ] Isolated execution and trusted test-oracle verification
-- [ ] Dashboard for challenge and evaluation results
+- [x] Static dashboard with configurable task generation, quality audit, export and local task history
+- [ ] Hosted dashboard connected to a secure backend for AI generation and persisted evaluation results
+- [ ] Isolated execution and trusted test-oracle verification
 
 
 ## GitHub Pages web app — Track 1
@@ -142,5 +144,7 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 The website source is the root [`index.html`](index.html). GitHub Actions deploys it automatically whenever `index.html` changes on `main`.
 
 The GitHub Pages edition accepts public GitHub repository URLs, pins the selected branch's commit, inspects Python source files, identifies functions and classes, and creates a deterministic feature-task package with requirements, acceptance criteria, implementation steps, feature-test and regression-test plans, plus provenance. It includes a browser-side Challenge Quality Audit checklist and lets users export the task package and audit as JSON. It is read-only.
+
+The dashboard also supports configurable challenge difficulty (Beginner / Intermediate / Advanced), challenge focus (input validation, edge cases, backward compatibility, performance, error handling, or API behavior), source-symbol selection after an initial scan, Markdown export, copyable task briefs, and a five-item browser-local recent-task history. History stays in the current browser and is not uploaded. The JSON export includes the selected configuration.
 
 **Architecture limitation:** GitHub Pages is static hosting; it cannot securely run a private AI API key or a server-side model call. The browser-side quality audit is a transparent heuristic and is separate from the Python CLI audit. This Pages edition therefore uses deterministic task scaffolding, not live AI generation. It does not modify the target repository or execute generated code. The `hosted_app/` folder contains a separate optional server-backed prototype, but it is not required for the direct GitHub Pages website. Never put API keys in `index.html` or any public GitHub file.

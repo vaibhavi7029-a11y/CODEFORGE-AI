@@ -131,7 +131,6 @@ Inputs and expected results remain `TO_BE_DEFINED` until a human reviewer or tru
 - [x] Evidence-readiness benchmark across challenge reports (not correctness ranking)
 - [x] Duplicate detection and challenge quality scoring
 - [x] Evidence-readiness evaluation reports with optional JUnit import (no code execution)
-- [ ] Isolated execution and trusted test-oracle verification
 - [x] Static dashboard with configurable task generation, quality audit, export and local task history
 - [ ] Hosted dashboard connected to a secure backend for AI generation and persisted evaluation results
 - [ ] Isolated execution and trusted test-oracle verification

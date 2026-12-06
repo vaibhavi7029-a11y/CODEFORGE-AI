@@ -37,3 +37,10 @@ jobs:
             -v "$GITHUB_WORKSPACE/harbor_tasks/click-xdg-config-home/solution:/solution:ro" \
             codeforge-click-xdg-task \
             bash -lc 'bash /solution/solve.sh && bash /tests/test.sh && test "$(cat /logs/verifier/reward.txt)" = "1.0"'
+
+      - name: Run Click regression suite after reference solution
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/harbor_tasks/click-xdg-config-home/solution:/solution:ro" \
+            codeforge-click-xdg-task \
+            bash -lc 'bash /solution/solve.sh && pytest -q tests'

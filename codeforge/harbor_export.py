@@ -106,7 +106,15 @@ fi
 exit 0
 """
     (destination / "tests" / "test.sh").write_text(test_sh, encoding="utf-8")
-    (destination / "solution" / "solve.sh").write_text(solution.rstrip() + "\n", encoding="utf-8")
+    solution_dir = destination / "solution"
+    (solution_dir / "solve.sh").write_text(solution.rstrip() + "\n", encoding="utf-8")
+    for relative_name, file_content in dict(task.get("solution_files", {})).items():
+        relative_path = Path(str(relative_name))
+        if relative_path.is_absolute() or ".." in relative_path.parts or not relative_path.parts:
+            raise ValueError(f"unsafe solution file path: {relative_name!r}")
+        target = solution_dir / relative_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(str(file_content).rstrip() + "\n", encoding="utf-8")
     (destination / "README.md").write_text(
         f"# {title}\n\nRepository: https://github.com/{repository}\n"
         f"Baseline commit: {commit}\nHarbor format target: v0.25.x\n"

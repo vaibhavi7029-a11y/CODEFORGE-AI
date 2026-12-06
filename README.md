@@ -151,7 +151,7 @@ The dashboard also supports configurable challenge difficulty (Beginner / Interm
 
 ## Harbor v0.25.x — designated Click repository
 
-The integration branch adds a Harbor task exporter and a first sample task grounded in the required `pallets/click` repository.
+The main branch includes the Harbor task exporter and a runnable sample task grounded in the required `pallets/click` repository.
 
 - Required repository: https://github.com/pallets/click
 - Verified baseline commit: `08b803cf32ceb2ae6a772c62d5da42757a897d44`
@@ -169,4 +169,4 @@ Generate a Harbor package from a reviewed JSON specification:
 python -m codeforge.harbor_export specs/click-xdg-config-home.json --out output/harbor
 ```
 
-**Validation boundary:** the task package has been authored to the Harbor v0.25.0 task layout, but a Docker build and Harbor run are still required before claiming runtime validation or a passing reward.
+**Validation evidence:** GitHub Actions installed Harbor v0.25.0, accepted both the checked-in sample and an exporter-generated package, built the pinned Docker image, applied the reference solution, passed the task verifier with reward `1.0`, and passed the Click regression suite. The exporter unit-test workflow also passed. See the [Actions runs](https://github.com/vaibhavi7029-a11y/CODEFORGE-AI/actions).

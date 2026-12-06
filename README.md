@@ -39,6 +39,18 @@ python -m codeforge.cli discover-edge-cases output/challenges.json --out output/
 
 The command suggests normal, boundary, invalid-input, regression, and keyword-specific scenarios. Inputs and expected results remain `TO_BE_DEFINED` until a reviewer supplies a trusted oracle. This heuristic feature does not execute generated code or certify correctness.
 
+## Challenge quality audit and duplicate detection
+
+Audit generated challenge briefs before using them in a benchmark:
+
+```bash
+python -m codeforge.cli audit-quality output/challenges.json --out output/quality_audit.json
+```
+
+The audit scores each brief across requirements, acceptance criteria, test strategy, source traceability, and wording specificity. It also flags near-duplicate tasks by comparing normalized titles and summaries. Use `--duplicate-threshold 0.82` to adjust the similarity threshold.
+
+This is a deterministic review heuristic, not a correctness score, difficulty rating, semantic duplicate detector, or model-performance benchmark. Human review is still required.
+
 ## Evidence-based reference evaluation
 
 Create a transparent evaluation report from static validation metadata. Optionally import a JUnit XML report produced by a test run that you reviewed and explicitly chose to execute:

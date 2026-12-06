@@ -1,0 +1,39 @@
+name: Harbor v0.25 task validation
+
+on:
+  push:
+    branches: [main, harbor-click-integration]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-click-task:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Harbor v0.25.0
+        run: python -m pip install "harbor==0.25.0"
+      - name: Validate task directory with Harbor
+        run: |
+          python - <<'PY'
+          from harbor.models.task.task import Task
+          path = "harbor_tasks/click-xdg-config-home"
+          assert Task.is_valid_dir(path), f"Harbor rejected task directory: {path}"
+          print("Harbor v0.25.0 accepted task structure")
+          PY
+      - name: Build pinned Click task environment
+        run: |
+          docker build \
+            -t codeforge-click-xdg-task \
+            -f harbor_tasks/click-xdg-config-home/environment/Dockerfile \
+            harbor_tasks/click-xdg-config-home/environment
+      - name: Apply reference solution and run verifier
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/harbor_tasks/click-xdg-config-home/tests:/tests:ro" \
+            -v "$GITHUB_WORKSPACE/harbor_tasks/click-xdg-config-home/solution:/solution:ro" \
+            codeforge-click-xdg-task \
+            bash -lc 'bash /solution/solve.sh && bash /tests/test.sh && test "$(cat /logs/verifier/reward.txt)" = "1.0"'

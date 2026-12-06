@@ -11,6 +11,7 @@ from .edge_cases import discover_edge_cases
 from .evaluation import write_evaluation_report
 from .reference_factory import write_reference_artifacts
 from .test_factory import build_test_plan
+from .quality_audit import audit_challenges
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -58,6 +59,14 @@ def main() -> None:
     evaluate.add_argument("--junit-xml", type=Path, default=None)
     evaluate.add_argument("--out", type=Path, default=None)
 
+    quality = commands.add_parser(
+        "audit-quality",
+        help="Score challenge-brief quality and flag near-duplicate tasks.",
+    )
+    quality.add_argument("challenges_json", type=Path)
+    quality.add_argument("--out", type=Path, default=Path("output/quality_audit.json"))
+    quality.add_argument("--duplicate-threshold", type=float, default=0.82)
+
     reference = commands.add_parser(
         "generate-reference",
         help="Use a configured AI provider to draft a reference solution and pytest tests.",
@@ -66,6 +75,21 @@ def main() -> None:
     reference.add_argument("--out", type=Path, default=Path("output/references"))
 
     args = parser.parse_args()
+
+    if args.command == "audit-quality":
+        payload = json.loads(args.challenges_json.read_text(encoding="utf-8"))
+        challenges = payload if isinstance(payload, list) else [payload]
+        try:
+            report = audit_challenges(challenges, args.duplicate_threshold)
+        except ValueError as exc:
+            parser.error(str(exc))
+        write_json(args.out, report)
+        print(f"Audited {report['challenge_count']} challenge(s).")
+        print(f"Average brief-quality score: {report['average_quality_score']:.2f}/100")
+        print(f"Near-duplicate pairs: {len(report['duplicate_pairs'])}")
+        print(f"Report saved to: {args.out}")
+        print("Scores are review heuristics, NOT correctness or model-performance evidence.")
+        return
 
     if args.command == "discover-edge-cases":
         payload = json.loads(args.challenges_json.read_text(encoding="utf-8"))
